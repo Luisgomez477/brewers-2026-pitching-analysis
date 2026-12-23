@@ -1,0 +1,42 @@
+from pathlib import Path
+import json,html
+import pandas as pd
+ROOT=Path(__file__).resolve().parents[1]
+tables=ROOT/'output/tables'
+get=lambda n:pd.read_csv(tables/(n+'.csv')).replace({float('nan'):None}).to_dict('records')
+data={'mix':get('01_pitch_mix'),'contact':get('03_contact_by_pitch'),'counts':get('04_contact_by_count'),'bases':get('05_contact_by_runners'),'metrics':get('10_model_metrics')}
+# Template intentionally hand-authored; Python embeds actual numbers from data, not a notebook export.
+page=r'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026 Brewers Pitching | Data Explorer</title><style>
+:root{font-family:system-ui,Arial,sans-serif;color:#142d43;background:#f7fbff}body{max-width:1000px;margin:auto;padding:20px}h1,h2{color:#003B70}.card{background:white;border:1px solid #c9dce8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;margin:8px 0}select{padding:8px;border-radius:6px;max-width:100%}.chart{display:flex;align-items:end;gap:10px;height:230px;border-bottom:2px solid #567;overflow-x:auto;padding:15px}.bar-col{min-width:45px;flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center}.bar{width:80%;background:#0074C8;min-height:1px}.bar-col span{font-size:12px;text-align:center}.muted{color:#496072}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}a{color:#0067b1}@media(prefers-color-scheme:dark){:root{color:#e9f4ff;background:#00182f}.card{background:#082b4c;border-color:#33618a}h1,h2{color:#87cfff}.muted{color:#c0d5e5}select{color:#172a40;background:#fff}}
+</style></head><body><h1>2026 Milwaukee Brewers: Pitch Selection and Contact</h1><p>Descriptive and first-pass predictive analysis for a pitching coach. Only regular-season pitches thrown by Milwaukee pitchers. Contact rates use measured balls in play.</p><div class="card"><h2>1. Pitch mix</h2><p class="muted">Bar height: share of all MIL pitches (%)</p><div id="mix" class="chart" role="img" aria-label="Pitch mix bar chart"></div></div><div class="card"><h2>2. Average released pitch velocity</h2><p class="muted">Bar height: average mph</p><div id="pace" class="chart"></div></div><div class="card"><h2>3. Exit velocity on measured balls in play</h2><div id="exit" class="chart"></div></div><div class="card"><h2>4. Hit rate on measured balls in play</h2><div id="hit" class="chart"></div></div><div class="card"><h2>5. Count explorer</h2><label>Metric <select id="metric"><option value="hit_rate_pct">Hit rate (%)</option><option value="exit_mean">Average exit velocity (mph)</option><option value="hr_rate_pct">Home run rate (%)</option></select></label><label>Minimum batted balls <select id="minimum"><option value="0">All</option><option value="30">30+</option><option value="100">100+</option></select></label><div id="counts" class="chart"></div><p id="summary" aria-live="polite"></p></div><div class="card"><h2>6. Base situation comparison</h2><div id="bases" class="chart"></div></div><div class="card"><h2>First-pass modeling</h2><div id="models"></div><p class="muted">OLS for exit velocity; OLS linear probability model for hit on measured BIP. Both are evaluated in-sample. The linear probability model may predict outside 0 to 1.</p></div><div class="card"><h2>Limits and next steps</h2><p>These are correlations and retrospective comparisons, not evidence that a pitch-mix change will cause fewer hits. Measured plate-crossing location is omitted from the at-release models. Final coaching recommendations and interpretation must be added by the student after verification.</p><p>Source: <a href="https://baseballsavant.mlb.com/statcast_search">MLB Statcast</a>. AI assistance: Copilot helped write an initial analysis template; student verification required.</p></div><script id="results" type="application/json">__DATA__</script><script>
+(()=>{const D=JSON.parse(document.getElementById('results').textContent);const fmt=v=>typeof v==='number'?v.toFixed(1):String(v??'Unknown');function chart(id,rows,x,y){const target=document.getElementById(id);target.replaceChildren();const values=rows.map(r=>Number(r[y])).filter(Number.isFinite);if(!values.length){target.textContent='No observations';return;}const max=Math.max(...values,1);for(const r of rows){const v=Number(r[y]);if(!Number.isFinite(v))continue;const col=document.createElement('div');col.className='bar-col';const bar=document.createElement('div');bar.className='bar';bar.style.height=(v/max*85)+'%';bar.title=`${r[x]}: ${fmt(v)} (n=${r.n??'unavailable'})`;const lab=document.createElement('span');lab.textContent=String(r[x]??'?');const val=document.createElement('span');val.textContent=fmt(v);col.append(bar,lab,val);target.append(col)}}chart('mix',D.mix,'pitch_type','share_pct');chart('pace',D.mix,'pitch_type','velocity_mph');chart('exit',D.contact,'pitch_type','exit_mean');chart('hit',D.contact,'pitch_type','hit_rate_pct');chart('bases',D.bases.map(r=>({...r,base_label:r.runners_on?'Runners on':'Bases empty'})),'base_label','exit_mean');function refresh(){const metric=document.getElementById('metric').value;const min=Number(document.getElementById('minimum').value);const rows=D.counts.filter(r=>r.n>=min).map(r=>({...r,count:r.balls+'-'+r.strikes}));chart('counts',rows,'count',metric);const total=rows.reduce((s,r)=>s+r.n,0);document.getElementById('summary').textContent=`${rows.length} count groups; ${total} measured batted balls across displayed groups.`}for(const id of ['metric','minimum'])document.getElementById(id).addEventListener('change',refresh);refresh();const t=document.createElement('table');const body=document.createElement('tbody');for(const r of D.metrics){const tr=document.createElement('tr');for(const v of [r.model,'N='+r.rows,'R²='+fmt(r.r_squared),r.rmse_mph==null?'':('RMSE='+fmt(r.rmse_mph))]){const td=document.createElement('td');td.textContent=v;tr.append(td)}body.append(tr)}t.append(body);document.getElementById('models').append(t)})();
+</script></body></html>'''
+(ROOT/'docs').mkdir(exist_ok=True)
+(ROOT/'docs/index.html').write_text(page.replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('<','\u003c')),encoding='utf-8')
+tex=r'''\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\title{Pitch Selection and Contact Quality: 2026 Milwaukee Brewers}
+\author{Luis Gomez \ BUAN 314--370}
+\date{2026}
+\begin{document}\maketitle
+\section*{Executive summary}\textit{Student: replace this placeholder only after validating the real-data results.}
+\section{Business problem}\textit{Insert your own rewritten descriptive, predictive, and prescriptive statements.}
+\section{Data and provenance}Observations are regular-season pitches thrown by Milwaukee pitchers; contact outcomes use measured balls in play. Source: MLB Statcast, \texttt{baseballsavant.mlb.com/csv-docs}.
+\section{Preparation}\textit{Document and justify transformations using the wrangling log.}
+\section{Exploration}
+'''
+for i,name in enumerate(['01_pitch_mix','02_speed','03_exit','04_hit','05_count','06_correlations','07_baserunners'],1):
+    tex+=rf'\subsection{{Figure {i}}}\begin{{figure}}[ht]\centering\includegraphics[width=.82\linewidth]{{../../output/figures/{name}.pdf}}\caption{{{name.replace("_"," ")}; MLB Statcast, 2026. Verify count and add your interpretation.}}\end{{figure}}\clearpage' + '\n'
+tex+=r'''\section{Predictive models}\textit{Insert estimates, equations, model metrics, classification table and your interpretation from output/tables.}
+\section{Recommendations}\textit{Student interpretation required: no causal claims.}
+\section{Limitations}In-sample fit only; selection on measured balls in play; pitch-location timing; incomplete outcome representation; no causal identification.
+\section{Next steps}\textit{Prescriptive pitch shares remain a future proposal.}
+\section*{References}MLB Advanced Media. Statcast Search CSV documentation. \texttt{https://baseballsavant.mlb.com/csv-docs}.
+\section*{AI use}Microsoft 365 Copilot provided an initial Python starter; the student must document subsequent checks and work.
+\end{document}
+'''
+(ROOT/'report/static').mkdir(parents=True,exist_ok=True)
+(ROOT/'report/static/main.tex').write_text(tex,encoding='utf-8')
+print('Wrote docs/index.html and report/static/main.tex')

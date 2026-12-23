@@ -1,0 +1,3 @@
+model,rows,r_squared,rmse_mph,accuracy,majority_baseline_accuracy,out_of_range_n,out_of_range_pct,average_predicted,observed_hit_rate,min_predicted,max_predicted
+exit_velocity,3836,0.027320598836822474,14.708097819028938,,,,,,,,
+hit_linear_probability,3836,0.004488873018734019,,0.6936913451511991,0.6921272158498436,0.0,0.0,0.30787278415015534,0.3078727841501564,0.23452004072151253,0.7883443804949213

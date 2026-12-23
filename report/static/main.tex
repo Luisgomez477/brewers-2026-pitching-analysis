@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\title{Pitch Selection and Contact Quality: 2026 Milwaukee Brewers}
+\author{Luis Gomez \ BUAN 314--370}
+\date{2026}
+\begin{document}\maketitle
+\section*{Executive summary}\textit{Student: replace this placeholder only after validating the real-data results.}
+\section{Business problem}\textit{Insert your own rewritten descriptive, predictive, and prescriptive statements.}
+\section{Data and provenance}Observations are regular-season pitches thrown by Milwaukee pitchers; contact outcomes use measured balls in play. Source: MLB Statcast, \texttt{baseballsavant.mlb.com/csv-docs}.
+\section{Preparation}\textit{Document and justify transformations using the wrangling log.}
+\section{Exploration}
+\subsection{Figure 1}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/01_pitch_mix.pdf}\caption{01 pitch mix; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 2}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/02_speed.pdf}\caption{02 speed; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 3}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/03_exit.pdf}\caption{03 exit; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 4}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/04_hit.pdf}\caption{04 hit; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 5}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/05_count.pdf}\caption{05 count; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 6}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/06_correlations.pdf}\caption{06 correlations; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\subsection{Figure 7}\begin{figure}[ht]\centering\includegraphics[width=.82\linewidth]{../../output/figures/07_baserunners.pdf}\caption{07 baserunners; MLB Statcast, 2026. Verify count and add your interpretation.}\end{figure}\clearpage
+\section{Predictive models}\textit{Insert estimates, equations, model metrics, classification table and your interpretation from output/tables.}
+\section{Recommendations}\textit{Student interpretation required: no causal claims.}
+\section{Limitations}In-sample fit only; selection on measured balls in play; pitch-location timing; incomplete outcome representation; no causal identification.
+\section{Next steps}\textit{Prescriptive pitch shares remain a future proposal.}
+\section*{References}MLB Advanced Media. Statcast Search CSV documentation. \texttt{https://baseballsavant.mlb.com/csv-docs}.
+\section*{AI use}Microsoft 365 Copilot provided an initial Python starter; the student must document subsequent checks and work.
+\end{document}
